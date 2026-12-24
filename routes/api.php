@@ -3,7 +3,9 @@
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\AdminMiddleware;
@@ -31,11 +33,21 @@ Route::get('/categories/search', [CategoryController::class, 'search']);
     Route::get('/categories', [CategoryController::class, 'index']);
 
     Route::get('/categories/{id}', [CategoryController::class, 'show']);
+    Route::get('/notifications',
+        [NotificationController::class, 'index']);
+
+    Route::patch('/notifications/read-all',
+        [NotificationController::class, 'markAllAsRead']);
+
+    Route::patch('/notifications/{id}/read',
+        [NotificationController::class, 'markAsRead']);
 
     Route::middleware('CheckUser')->group(function () {
 
         Route::post('/categories', [CategoryController::class, 'store']);
+        Route::get('/reports/orders', [ReportController::class, 'ordersReport']);
 
+Route::get('/reports/books', [ReportController::class, 'booksReport']);
         Route::put('/categories/{id}', [CategoryController::class, 'update']);
 
         Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);

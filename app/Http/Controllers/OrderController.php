@@ -6,6 +6,8 @@ use App\Models\Book;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
+use App\Notifications\NewOrderNotification;
 
 class OrderController extends Controller
 {
@@ -51,6 +53,11 @@ $order = DB::transaction(function () use ($request, $validated) {
             ]
         );
     }
+    $admins = User::where('role', 'admin')->get();
+
+foreach ($admins as $admin) {
+    $admin->notify(new NewOrderNotification($order));
+}
 
     return $order;
 });
@@ -92,6 +99,13 @@ if ($request->user()->role !== 'admin') {
 }
 
 $order = $query->lockForUpdate()->findOrFail($id);
+
+
+if ($request->user()->role !== 'admin'
+    && $request->status !== 'received') {
+
+    abort(403, 'You can only confirm receiving your order');
+}
         if ($order->status === $request->status) {
             return $order->load('books');
         }
