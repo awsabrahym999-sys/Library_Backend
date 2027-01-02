@@ -24,6 +24,7 @@ class SendReturnReminders extends Command
             ->join('books', 'books.id', '=', 'order_items.book_id')
             ->where('orders.status', 'received')
             ->whereDate('order_items.return_date', '>', $today)
+            ->whereNull('order_items.returned_at')
             ->whereDate('order_items.return_date', '<=', $today->copy()->addDays(3))
             ->select(
                 'orders.id as order_id',

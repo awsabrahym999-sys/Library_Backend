@@ -16,11 +16,22 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+Route::post('resend-otp', [UserController::class, 'ResendOtp'])
+    ->middleware('throttle:3,1');
+
+Route::post('verify-otp', [UserController::class, 'VerifyOtp'])
+    ->middleware('throttle:10,1');
 
 Route::post('register',[UserController::class,'Register']);
 Route::post('login',[UserController::class,'Login']);
 Route::post('logout',[UserController::class,'logout'])->middleware('auth:sanctum');
 Route::middleware('auth:sanctum')->group(function () {
+
+
+
+
+Route::patch('/orders/{id}/books/{bookId}/return',
+    [OrderController::class, 'returnBook']);
      
 Route::post('/orders', [OrderController::class, 'store']);
 Route::get('/orders',

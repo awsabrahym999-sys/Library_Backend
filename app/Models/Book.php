@@ -6,7 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Book extends Model
 {
-    protected $fillable = ['title','author','stock','category_id','price','description'];
+    protected $fillable = ['title','author','stock','category_id','price','description',
+    'title_ar',
+'title_en',
+'description_ar',
+'description_en',];
     public function category(){
         return $this->belongsTo(Category::class);
     }

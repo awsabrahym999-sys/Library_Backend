@@ -7,19 +7,29 @@ use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
-  public function store(Request $request)
+
+    
+ public function store(Request $request)
 {
-    $category = $request->validate([
-        'name' => 'required|string|max:255|unique:categories,name'
+    if ($request->filled('name_ar')) {
+        $request->merge([
+            'name' => $request->name_ar
+        ]);
+    }
+
+    $validated = $request->validate([
+        'name' => 'required|string|max:255|unique:categories,name',
+        'name_ar' => 'nullable|required_with:name_en|string|max:255|unique:categories,name_ar',
+        'name_en' => 'nullable|required_with:name_ar|string|max:255|unique:categories,name_en',
     ]);
 
-    $category = Category::create($category);
+    $category = Category::create($validated);
 
     return response()->json([
         'message' => 'Category created successfully',
         'category' => $category
     ], 201);
-}public function index(){
+}function index(){
     $categories=Category::all();
 
 
@@ -42,21 +52,25 @@ public function update(Request $request, $id)
 {
     $category = Category::findOrFail($id);
 
-    $request->validate([
-        'name' => 'required|string|max:255|unique:categories,name,' . $id
+    if ($request->filled('name_ar')) {
+        $request->merge([
+            'name' => $request->name_ar
+        ]);
+    }
+
+    $validated = $request->validate([
+        'name' => 'sometimes|required|string|max:255|unique:categories,name,' . $category->id,
+        'name_ar' => 'sometimes|required|string|max:255|unique:categories,name_ar,' . $category->id,
+        'name_en' => 'sometimes|required|string|max:255|unique:categories,name_en,' . $category->id,
     ]);
 
-    $category->update([
-        'name' => $request->name
-    ]);
+    $category->update($validated);
 
     return response()->json([
         'message' => 'Category updated successfully',
         'category' => $category
     ], 200);
-
 }
-
     public function destroy($id)
 {
     $category = Category::findOrFail($id);
@@ -79,15 +93,19 @@ public function search(Request $request)
         'name' => 'required|string|max:255'
     ]);
 
-    $categories = Category::where(
-        'name', 'LIKE', '%' . $request->query('name') . '%'
-    )->get();
+    $name = $request->query('name');
+
+    $categories = Category::where('name', 'LIKE', '%' . $name . '%')
+        ->orWhere('name_ar', 'LIKE', '%' . $name . '%')
+        ->orWhere('name_en', 'LIKE', '%' . $name . '%')
+        ->get();
 
     return response()->json([
         'categories' => $categories
     ], 200);
 }
 }
+
 
 
 

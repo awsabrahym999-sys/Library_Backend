@@ -20,7 +20,7 @@ public function books()
 {
     return $this->belongsToMany(
         Book::class, 'order_items'
-    )->withPivot('return_date')
+    )->withPivot('return_date','return_at')
      ->withTimestamps();
 }
 }

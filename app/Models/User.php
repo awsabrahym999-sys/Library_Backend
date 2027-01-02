@@ -23,6 +23,7 @@ class User extends Authenticatable
         'name',
         'phone',
         'password',
+        'email',
     ];
     public function orders()
 {
@@ -37,6 +38,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'otp',
     ];
 
     /**
@@ -45,12 +47,14 @@ class User extends Authenticatable
      * @return array<string, string>
      */
     protected function casts(): array
-    {
-        return [
-            //'email_verified_at' => 'datetime',
-            //'password' => 'hashed',
-        ];
-    }public function favorites()
+{
+    return [
+        'otp_expires_at' => 'datetime',
+        'phone_verified_at' => 'datetime',
+    ];
+}
+ 
+    public function favorites()
 {
     return $this->belongsToMany(Book::class, 'favorites')
                 ->withTimestamps();

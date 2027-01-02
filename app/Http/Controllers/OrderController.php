@@ -161,4 +161,58 @@ public function updatePaymentStatus(Request $request, $id)
         'order' => $order
     ], 200);
 }
+public function returnBook(Request $request, $id, $bookId)
+{
+  
+
+return DB::transaction(function () use ($request, $id, $bookId) {
+        $order = Order::where('id', $id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+
+
+            if ($request->user()->role !== 'admin'
+    && (int) $order->user_id !== (int) $request->user()->id) {
+
+    abort(403, 'You can only return your own books');
+}
+
+        if ($order->status !== 'received') {
+            abort(422, 'Order must be received first');
+        }
+
+        $item = DB::table('order_items')
+            ->where('order_id', $id)
+            ->where('book_id', $bookId)
+            ->lockForUpdate()
+            ->first();
+
+        if (!$item) {
+            abort(404, 'Book not found in this order');
+        }
+
+        if ($item->returned_at !== null) {
+            abort(409, 'Book already returned');
+        }
+
+        $book = Book::where('id', $bookId)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        DB::table('order_items')
+            ->where('order_id', $id)
+            ->where('book_id', $bookId)
+            ->update([
+                'returned_at' => now()
+            ]);
+
+        $book->increment('stock');
+
+        return response()->json([
+            'message' => 'Book returned successfully',
+            'stock' => $book->stock
+        ], 200);
+    });
+}
 }
