@@ -35,12 +35,13 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $hidden = [
-        'password',
-        'remember_token',
-        'otp',
-    ];
-
+  protected $hidden = [
+    'password',
+    'remember_token',
+    'otp',
+    'otp_expires_at',
+    'otp_attempts',
+];
     /**
      * Get the attributes that should be cast.
      *
